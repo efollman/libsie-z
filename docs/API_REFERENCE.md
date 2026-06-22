@@ -4,8 +4,6 @@
 > documented in `sie.h.in`.  The original C library is available at
 > [github.com/efollman/libsie-reference](https://github.com/efollman/libsie-reference)
 > or from the [HBM/SoMat download archive](https://www.hbm.com/tw/2082/somat-download-archive/).
-> Where the C API documentation is quoted, it appears in blockquotes.
-> Zig-specific behavior follows immediately after.
 
 ---
 
@@ -807,11 +805,3 @@ The following C API functions have no Zig equivalent:
 | `sie_output_get_struct()` | Replaced by direct field access + per-cell accessors. |
 
 ---
-
-## License
-
-> Copyright (C) 2005-2015 HBM Inc., SoMat Products
->
-> This library is free software; you can redistribute it and/or modify it
-> under the terms of version 2.1 of the GNU Lesser General Public License as
-> published by the Free Software Foundation.

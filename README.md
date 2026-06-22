@@ -4,7 +4,7 @@
 
 A complete rewrite of [libsie](https://github.com/efollman/libsie-reference) (SIE file reader library) in pure Zig, with zero external dependencies. The original C library is also available from the [HBM/SoMat download archive](https://www.hbm.com/tw/2082/somat-download-archive/).
 
-**Author:** Evan Follman | **322 tests passing** | Zig 0.15.x | Zero dependencies
+**Author:** Evan Follman | Zig 0.15.x | Zero dependencies
 
 ## Building
 
@@ -48,115 +48,11 @@ zig build lib
 zig build lib -Doptimize=ReleaseFast
 ```
 
-Output is placed in `zig-out/lib/` (or `zig-out/bin/` for the DLL on
-Windows). The shared library exports the full C ABI declared in
-[`include/sie.h`](include/sie.h) — see [C ABI / FFI](#c-abi--ffi) below.
-
-### Changes for jll packaging
-
-#### Cross-compiling with GNU triples
-
-The build script accepts `-Dtriple=<gnu-triple>` as a friendlier alternative
-to Zig's `-Dtarget=` for cross-compilation. The following 18 triples are
-recognized (the same set BinaryBuilder.jl uses):
-
-```
-i686-linux-gnu          x86_64-linux-gnu        aarch64-linux-gnu
-armv6l-linux-gnueabihf  armv7l-linux-gnueabihf  powerpc64le-linux-gnu
-riscv64-linux-gnu       i686-linux-musl         x86_64-linux-musl
-aarch64-linux-musl      armv6l-linux-musleabihf armv7l-linux-musleabihf
-x86_64-apple-darwin     aarch64-apple-darwin
-x86_64-unknown-freebsd  aarch64-unknown-freebsd
-i686-w64-mingw32        x86_64-w64-mingw32
-```
-
-```bash
-zig build lib -Dtriple=x86_64-linux-gnu
-zig build lib -Dtriple=x86_64-w64-mingw32
-```
-
 #### C ABI / FFI
 
 `src/c_api.zig` declares ~90 `export fn`s wrapping the public Zig API for
 use from C, Julia (`ccall`), Python (`ctypes`), Rust (`bindgen`), and any
 other FFI consumer. The C header lives at [`include/sie.h`](include/sie.h)
-and is installed by the JLL packaging step (see below).
-
-Coverage:
-
-- `SieFile` — open/close, channel/test/tag enumeration and lookup.
-- `Test` / `Channel` / `Dimension` / `Tag` accessors. Strings are returned
-  as `(ptr, len)` pairs because tag values are binary-safe and may contain
-  embedded NULs.
-- `Spigot` — attach/free/get, plus `tell`/`seek`/`reset`/`is_done`,
-  `disable_transforms`, `transform_output`, `set_scan_limit`,
-  `clear_output`, `lower_bound`, `upper_bound`.
-- `Output` — dimension type query, per-row `get_float64` / `get_raw`,
-  and **bulk** `get_float64_range` / `get_raw_range` (one ccall per
-  block instead of per sample — the hot path for `Vector{Float64}`-style
-  reads from Julia).
-- `Stream` — incremental block ingest with group queries.
-- `Histogram` — build from a channel, query bins and bounds.
-- `Writer` — in-memory SIE block composer with a C-callback emitter,
-  XML/index buffering, `next_id` allocation, `total_size` prediction.
-- `FileStream` — stream-to-file writer (feed bytes, complete blocks land
-  on disk, indexed by group).
-- `Recover` — 3-pass corruption recovery returning a JSON summary
-  (paired with `sie_string_free` for the result buffer).
-- `PlotCrusher` — downsample an `Output` stream to ~N points for plotting.
-- `Sifter` — extract a subset of channels into a new SIE file through a
-  `Writer`, with automatic ID remapping.
-- `sie_version`, `sie_status_message` for library info / error decoding.
-
-All fallible functions return `int` (0 = `SIE_OK`, non-zero = status code
-from `src/error.zig`'s `errorToStatus`). All handles are opaque pointers;
-ownership conventions are documented per function in `sie.h`.
-
-#### BinaryBuilder.jl / JLL packaging
-
-`zig build jll` produces the exact directory layout BinaryBuilder.jl
-expects under `${prefix}`:
-
-```
-${prefix}/lib/libsie.so       (or bin/sie.dll on Windows)
-${prefix}/include/sie.h
-${prefix}/share/licenses/libsie-z/LICENSE
-```
-
-It defaults to `ReleaseSafe` (overridable with `-Doptimize=`). Combined
-with `-Dtriple=`, it slots directly into a BB recipe. A ready-to-run
-recipe and full instructions live in [`jll-build/`](jll-build/) — see
-[`jll-build/jll-info.md`](jll-build/jll-info.md).
-
-```bash
-zig build jll -Dtriple=x86_64-linux-gnu --prefix zig-out/prefix
-```
-
-## Project Structure
-
-```
-src/                    Zig library source (42 modules, 483 public functions)
-  c_api.zig             C ABI exports for FFI (Julia, Python, Rust, C, ...)
-include/
-  sie.h                 Hand-written C header matching c_api.zig
-test/                   Integration tests (21 files, 172 tests)
-  data/                 Test SIE files and decoder fixtures
-examples/
-  sie_dump.zig          SIE file dumper demo (verbose tutorial)
-  sie_export.zig        SIE-to-ASCII exporter (metadata + channel data)
-jll-build/              BinaryBuilder.jl recipe for libsie_jll
-  build_tarballs.jl     Multi-platform JLL build recipe
-  Project.toml          Pinned BinaryBuilder env
-  jll-info.md           Library changes for JLL + build/deploy instructions
-docs/
-  SIE_FORMAT.md         The SIE file format specification
-  CORE_SCHEMA.md        The core metadata schema
-  SOMAT_SCHEMA.md       The somat data schema
-  API_REFERENCE.md      Zig API reference (ported from sie.h)
-  apilist.md            Complete public API function listing
-  zig-details.md        Implementation details, history, test coverage, audit
-build.zig               Build configuration
-```
 
 ## Modules
 
@@ -221,40 +117,15 @@ The port maintains the original libsie module structure using Zig idioms:
 | [CORE_SCHEMA.md](docs/CORE_SCHEMA.md) | The `core` metadata schema — standard tags (`core:schema`, `core:units`, `core:sample_rate`, etc.) |
 | [SOMAT_SCHEMA.md](docs/SOMAT_SCHEMA.md) | The `somat` data schema — sequential, burst, histogram, rainflow, message data layouts |
 | [API_REFERENCE.md](docs/API_REFERENCE.md) | Zig API reference — C-to-Zig migration guide with side-by-side examples |
-| [zig-details.md](docs/zig-details.md) | Implementation details, history, C→Zig differences, test coverage, audit |
 | [apilist.md](docs/apilist.md) | Complete public API function listing |
 | [examples/sie_dump.zig](examples/sie_dump.zig) | Verbose tutorial demo (Zig port of libsie-demo.c) |
 | [examples/sie_export.zig](examples/sie_export.zig) | SIE-to-ASCII file exporter |
-
-Format/schema docs are ported from the original C library LaTeX sources ([available on GitHub](https://github.com/efollman/libsie-reference) or from the [HBM/SoMat download archive](https://www.hbm.com/tw/2082/somat-download-archive/)). Original content is preserved verbatim where applicable; Zig implementation differences are called out in clearly marked blocks.
 
 ## Tests
 
 322 total: 150 unit tests (inline in `src/`) + 172 integration tests (`test/`).
 
-| Test File | Count | Coverage |
-|-----------|-------|----------|
-| Unit tests (src/*.zig) | 150 | All modules |
-| spigot_data_test.zig | 19 | Data pipeline with real files |
-| xml_test.zig | 18 | XML parsing, serialization, entities |
-| decoder_test.zig | 14 | Bytecode VM execution |
-| file_stream_test.zig | 14 | FileStream writing and roundtrip |
-| file_test.zig | 13 | SIE file I/O, block reading, index blocks |
-| context_test.zig | 11 | Context lifecycle, cleanup, progress |
-| file_highlevel_test.zig | 10 | High-level SieFile API |
-| api_test.zig | 9 | Block, Dimension, Channel, Context |
-| relation_test.zig | 9 | Key-value store operations |
-| functional_dump_test.zig | 8 | End-to-end file dump |
-| histogram_test.zig | 6 | Multi-dim bin indexing |
-| functional_test.zig | 5 | End-to-end file parsing |
-| id_map_test.zig | 5 | ID mapping |
-| object_test.zig | 5 | Object system |
-| output_test.zig | 5 | Output data management |
-| stringtable_test.zig | 5 | String interning |
-| xml_merge_test.zig | 5 | XML definition merging |
-| regression_test.zig | 4 | Edge cases and regressions |
-| spigot_test.zig | 4 | Position, seek, scan limits |
-| sifter_test.zig | 3 | Subset extraction |
+All applicable tests in original C library directly ported + more added when needed.
 
 ## Public API
 
@@ -266,12 +137,4 @@ See [apilist.md](docs/apilist.md) for the complete public API reference.
 
 ## License
 
-LGPL 2.1 (same as [original libsie](https://github.com/efollman/libsie-reference), also available from the [HBM/SoMat download archive](https://www.hbm.com/tw/2082/somat-download-archive/))
-
-Copyright (C) 2025-2026 Evan Follman
-
-Original C library Copyright (C) 2005-2015 HBM Inc., SoMat Products
-
-## History
-
-See [zig-details.md](docs/zig-details.md) for development history, C→Zig differences, test coverage report, and port audit.
+LGPL 2.1 (same as original C library)
