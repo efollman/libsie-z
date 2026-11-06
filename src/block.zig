@@ -1,4 +1,4 @@
-// Binary block structure - represents a SIE data block
+﻿// Binary block structure - represents a SIE data block
 // Replaces sie_block.h
 //
 // SIE block format (from C header):
@@ -222,7 +222,7 @@ pub const Block = struct {
 };
 
 test "block create and serialize" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -237,9 +237,9 @@ test "block create and serialize" {
 
     // Serialize
     var buf: [100]u8 = undefined;
-    var fbs = std.io.fixedBufferStream(&buf);
-    try block.writeTo(fbs.writer());
-    const written = fbs.getWritten();
+    var writer: std.Io.Writer = .fixed(&buf);
+    try block.writeTo(&writer);
+    const written = writer.buffered();
 
     // Total should be header(12) + payload(5) + trailer(8) = 25
     try std.testing.expectEqual(@as(usize, 25), written.len);
@@ -255,7 +255,7 @@ test "block create and serialize" {
 }
 
 test "block invalid magic" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 

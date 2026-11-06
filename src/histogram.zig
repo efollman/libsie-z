@@ -29,7 +29,7 @@ pub const HistogramDim = struct {
     allocator: std.mem.Allocator,
 
     pub fn init(allocator: std.mem.Allocator) HistogramDim {
-        return .{ .bounds = .{}, .allocator = allocator };
+        return .{ .bounds = .empty, .allocator = allocator };
     }
 
     pub fn deinit(self: *HistogramDim) void {

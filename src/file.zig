@@ -1,4 +1,4 @@
-// File-based data intake
+﻿// File-based data intake
 // Replaces sie_file.h and sie_apr.c file I/O functions
 //
 // The File type provides both basic file I/O and the Intake interface
@@ -27,7 +27,7 @@ pub const FileGroupIndex = struct {
     pub fn init(group_id: u32) FileGroupIndex {
         return FileGroupIndex{
             .group_id = group_id,
-            .entries = .{},
+            .entries = .empty,
         };
     }
 
@@ -52,7 +52,7 @@ pub const FileGroupIndex = struct {
 /// File handle wrapper for SIE file reading
 pub const File = struct {
     path: []const u8,
-    handle: ?std.fs.File = null,
+    handle: ?std.Io.File = null,
     allocator: std.mem.Allocator,
     ref: ref_mod.Ref,
     position: i64 = 0,
@@ -80,15 +80,14 @@ pub const File = struct {
             return error_mod.Error.FileOpenError;
         }
 
-        self.handle = std.fs.cwd().openFile(self.path, .{
-            .mode = .read_only,
-        }) catch {
+        const io = std.Io.Threaded.global_single_threaded.io();
+        self.handle = std.Io.Dir.cwd().openFile(io, self.path, .{}) catch {
             return error_mod.Error.FileNotFound;
         };
 
         // Get file size
         if (self.handle) |h| {
-            const stat = try h.stat();
+            const stat = try h.stat(std.Io.Threaded.global_single_threaded.io());
             self.file_size = @as(i64, @intCast(stat.size));
         }
     }
@@ -96,7 +95,7 @@ pub const File = struct {
     /// Close the file
     pub fn close(self: *File) void {
         if (self.handle) |h| {
-            h.close();
+            h.close(std.Io.Threaded.global_single_threaded.io());
             self.handle = null;
         }
     }
@@ -115,7 +114,9 @@ pub const File = struct {
     /// Read bytes from current position
     pub fn read(self: *File, buffer: []u8) !usize {
         if (self.handle) |h| {
-            const n = try h.read(buffer);
+            const io = std.Io.Threaded.global_single_threaded.io();
+            const offset = @as(u64, @intCast(self.position));
+            const n = try h.readPositionalAll(io, buffer, offset);
             self.position += @as(i64, @intCast(n));
             return n;
         }
@@ -125,7 +126,8 @@ pub const File = struct {
     /// Seek to absolute position
     pub fn seek(self: *File, offset: i64) !void {
         if (self.handle) |h| {
-            try h.seekTo(@as(u64, @intCast(offset)));
+            _ = h;
+            if (offset < 0) return error_mod.Error.FileSeekError;
             self.position = offset;
         } else {
             return error_mod.Error.FileSeekError;
@@ -286,7 +288,7 @@ pub const File = struct {
         try self.seek(self.file_size);
         if (self.position <= 0) return error_mod.Error.InvalidBlock;
 
-        var scan_entries = std.ArrayList(ScanEntry){};
+        var scan_entries = std.ArrayList(ScanEntry).empty;
         defer scan_entries.deinit(self.allocator);
 
         var seen_index = false;
@@ -673,7 +675,7 @@ pub const File = struct {
     /// Get blocks that haven't been cataloged in the index yet.
     /// Returns a list of (offset, group) pairs for blocks after first_unindexed.
     pub fn unindexedBlocks(self: *File) !std.ArrayList(UnindexedBlock) {
-        var result = std.ArrayList(UnindexedBlock){};
+        var result = std.ArrayList(UnindexedBlock).empty;
         errdefer result.deinit(self.allocator);
 
         if (self.first_unindexed >= self.file_size) return result;
@@ -702,7 +704,7 @@ pub const UnindexedBlock = struct {
 };
 
 test "file open and read" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -715,7 +717,7 @@ test "file open and read" {
 }
 
 test "file position tracking" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -728,7 +730,7 @@ test "file position tracking" {
 }
 
 test "file group index structure" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -748,7 +750,7 @@ test "expandIndexBlock parses entries correctly" {
     var file = File.init(allocator, "dummy");
     defer file.deinit();
 
-    var scan_entries = std.ArrayList(File.ScanEntry){};
+    var scan_entries = std.ArrayList(File.ScanEntry).empty;
     defer scan_entries.deinit(allocator);
 
     // Construct index payload: 2 entries
@@ -782,7 +784,7 @@ test "expandIndexBlock rejects invalid offset ordering" {
     var file = File.init(allocator, "dummy");
     defer file.deinit();
 
-    var scan_entries = std.ArrayList(File.ScanEntry){};
+    var scan_entries = std.ArrayList(File.ScanEntry).empty;
     defer scan_entries.deinit(allocator);
 
     // Entry 1 offset >= idx_offset (invalid: 300 >= 200)
@@ -801,7 +803,7 @@ test "expandIndexBlock rejects payload not divisible by 12" {
     var file = File.init(allocator, "dummy");
     defer file.deinit();
 
-    var scan_entries = std.ArrayList(File.ScanEntry){};
+    var scan_entries = std.ArrayList(File.ScanEntry).empty;
     defer scan_entries.deinit(allocator);
 
     // 10 bytes is not divisible by 12 - caller checks this, but expandIndexBlock
@@ -816,7 +818,7 @@ test "expandIndexBlock single entry" {
     var file = File.init(allocator, "dummy");
     defer file.deinit();
 
-    var scan_entries = std.ArrayList(File.ScanEntry){};
+    var scan_entries = std.ArrayList(File.ScanEntry).empty;
     defer scan_entries.deinit(allocator);
 
     // Single entry: offset=50, group=5, index block at 100

@@ -1,4 +1,4 @@
-// Dimension - axis metadata for a channel
+﻿// Dimension - axis metadata for a channel
 // Replaces sie_dimension.h
 //
 // A Dimension represents one axis of data in a channel (e.g. time, amplitude).
@@ -56,7 +56,7 @@ pub const Dimension = struct {
             .index = index,
             .toplevel_group = toplevel_group,
             .group = toplevel_group,
-            .tag_list = .{},
+            .tag_list = .empty,
         };
     }
 
@@ -134,7 +134,7 @@ pub const Dimension = struct {
 };
 
 test "dimension creation" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -147,7 +147,7 @@ test "dimension creation" {
 }
 
 test "dimension decoder and tags" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -167,7 +167,7 @@ test "dimension decoder and tags" {
 }
 
 test "dimension xml" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 

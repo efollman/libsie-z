@@ -1,4 +1,4 @@
-// File I/O tests
+﻿// File I/O tests
 // Based on t_file.c
 
 const std = @import("std");
@@ -149,7 +149,7 @@ fn testWriteFn(user: ?*anyopaque, data: []const u8) usize {
 
 test "file: backward index with writer-generated index blocks" {
     // Use Writer to create SIE data with automatic index blocks
-    var data = std.ArrayList(u8){};
+    var data = std.ArrayList(u8).empty;
     defer data.deinit(testing.allocator);
 
     var writer = Writer.init(testing.allocator, testWriteFn, @ptrCast(&data));
@@ -166,11 +166,12 @@ test "file: backward index with writer-generated index blocks" {
     // Write to temp file
     const tmp_path = ".zig-cache/libsie_test_index_roundtrip.sie";
     {
-        var tmp = try std.fs.cwd().createFile(tmp_path, .{});
-        defer tmp.close();
-        try tmp.writeAll(data.items);
+        const io = std.testing.io;
+        var tmp = try std.Io.Dir.cwd().createFile(io, tmp_path, .{});
+        defer tmp.close(std.testing.io);
+        try tmp.writePositionalAll(std.testing.io, data.items, 0);
     }
-    defer std.fs.cwd().deleteFile(tmp_path) catch {};
+    defer std.Io.Dir.cwd().deleteFile(std.testing.io, tmp_path) catch {};
 
     // Read back with File indexer (uses backward scan + index block parsing)
     var file = File.init(testing.allocator, tmp_path);
@@ -255,7 +256,7 @@ test "file: backward index matches forward index" {
 
 test "file: unindexed blocks tracking" {
     // Create a file with some blocks followed by an index, then more blocks
-    var data = std.ArrayList(u8){};
+    var data = std.ArrayList(u8).empty;
     defer data.deinit(testing.allocator);
 
     var writer = Writer.init(testing.allocator, testWriteFn, @ptrCast(&data));
@@ -276,11 +277,12 @@ test "file: unindexed blocks tracking" {
 
     const tmp_path = ".zig-cache/libsie_test_unindexed.sie";
     {
-        var tmp = try std.fs.cwd().createFile(tmp_path, .{});
-        defer tmp.close();
-        try tmp.writeAll(data.items);
+        const io = std.testing.io;
+        var tmp = try std.Io.Dir.cwd().createFile(io, tmp_path, .{});
+        defer tmp.close(std.testing.io);
+        try tmp.writePositionalAll(std.testing.io, data.items, 0);
     }
-    defer std.fs.cwd().deleteFile(tmp_path) catch {};
+    defer std.Io.Dir.cwd().deleteFile(std.testing.io, tmp_path) catch {};
 
     var file = File.init(testing.allocator, tmp_path);
     defer file.deinit();

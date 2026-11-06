@@ -1,4 +1,4 @@
-// Combiner - remaps output dimensions from one layout to another
+﻿// Combiner - remaps output dimensions from one layout to another
 // Replaces sie_combiner.h / combiner.c
 //
 // Maps input dimension indices to output dimension indices.
@@ -105,7 +105,7 @@ pub const Combiner = struct {
 // ─── Tests ──────────────────────────────────────────────────────
 
 test "combiner basic mapping" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -145,7 +145,7 @@ test "combiner basic mapping" {
 }
 
 test "combiner unmapped dimensions" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -170,7 +170,7 @@ test "combiner unmapped dimensions" {
 }
 
 test "combiner reuse output" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 

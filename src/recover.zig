@@ -1,4 +1,4 @@
-// Error recovery - file corruption recovery tool
+﻿// Error recovery - file corruption recovery tool
 // Replaces sie_recover.h / recover.c
 //
 // Implements a 3-pass file recovery algorithm:
@@ -36,9 +36,9 @@ pub const RecoverPart = struct {
             .size = 0,
             .before_size = 0,
             .after_size = 0,
-            .before_glue_ids = .{},
-            .after_glue_ids = .{},
-            .indexes = .{},
+            .before_glue_ids = .empty,
+            .after_glue_ids = .empty,
+            .indexes = .empty,
         };
     }
 
@@ -86,9 +86,9 @@ pub const RecoverResult = struct {
 
     /// Serialize recovery results to JSON
     pub fn toJson(self: *const RecoverResult, allocator: std.mem.Allocator) ![]u8 {
-        var buf = std.ArrayList(u8){};
-        defer buf.deinit(allocator);
-        const writer = buf.writer(allocator);
+        var aw: std.Io.Writer.Allocating = .init(allocator);
+        defer aw.deinit();
+        const writer = &aw.writer;
 
         try writer.writeAll("{\n  \"parts\": [");
         for (self.parts.items, 0..) |part, pi| {
@@ -106,7 +106,7 @@ pub const RecoverResult = struct {
         }
         try writer.writeAll("\n  ]\n}\n");
 
-        return allocator.dupe(u8, buf.items);
+        return aw.toOwnedSlice();
     }
 };
 
@@ -154,7 +154,7 @@ pub fn tryGlue(left: []const u8, right: []const u8, size: usize, offset: u64, mo
 /// Scan a file for SIE magic bytes and find contiguous block runs.
 /// This is a simplified version of the C 3-pass recovery.
 pub fn scanForMagic(allocator: std.mem.Allocator, data: []const u8) !std.ArrayList(u64) {
-    var offsets = std.ArrayList(u64){};
+    var offsets = std.ArrayList(u64).empty;
     if (data.len < 12) return offsets;
 
     // Look for SIE_MAGIC at every 4-byte alignment (magic is at offset 8 in block)
@@ -176,26 +176,26 @@ pub fn scanForMagic(allocator: std.mem.Allocator, data: []const u8) !std.ArrayLi
 /// Returns a RecoverResult with all discovered parts and glue entries.
 pub fn recover(allocator: std.mem.Allocator, path: []const u8, mod: u64) !RecoverResult {
     // Open and read the file
-    const cwd = std.fs.cwd();
-    const file_handle = cwd.openFile(path, .{ .mode = .read_only }) catch {
+    const io = std.Io.Threaded.global_single_threaded.io();
+    const file_handle = std.Io.Dir.cwd().openFile(io, path, .{}) catch {
         return error.FileNotFound;
     };
-    defer file_handle.close();
+    defer file_handle.close(io);
 
-    const stat = try file_handle.stat();
+    const stat = try file_handle.stat(io);
     const file_size = stat.size;
     if (file_size == 0) {
-        return RecoverResult{ .parts = .{}, .glue_entries = .{} };
+        return RecoverResult{ .parts = .empty, .glue_entries = .empty };
     }
 
     const data = try allocator.alloc(u8, @as(usize, @intCast(file_size)));
     defer allocator.free(data);
-    const n = try file_handle.readAll(data);
+    const n = try file_handle.readPositionalAll(io, data, 0);
     if (n != file_size) {
         return error.UnexpectedEof;
     }
 
-    var result = RecoverResult{ .parts = .{}, .glue_entries = .{} };
+    var result = RecoverResult{ .parts = .empty, .glue_entries = .empty };
     errdefer result.deinit(allocator);
 
     // Pass 1: Find all magic byte positions and extract contiguous block runs
@@ -254,9 +254,9 @@ pub fn recover(allocator: std.mem.Allocator, path: []const u8, mod: u64) !Recove
                 .size = part_end - part_start.?,
                 .before_size = before_size,
                 .after_size = after_size,
-                .before_glue_ids = .{},
-                .after_glue_ids = .{},
-                .indexes = .{},
+                .before_glue_ids = .empty,
+                .after_glue_ids = .empty,
+                .indexes = .empty,
             });
             part_start = block_offset;
             part_end = block_end;
@@ -279,9 +279,9 @@ pub fn recover(allocator: std.mem.Allocator, path: []const u8, mod: u64) !Recove
             .size = part_end - part_start.?,
             .before_size = before_size,
             .after_size = after_size,
-            .before_glue_ids = .{},
-            .after_glue_ids = .{},
-            .indexes = .{},
+            .before_glue_ids = .empty,
+            .after_glue_ids = .empty,
+            .indexes = .empty,
         });
     }
 
@@ -312,7 +312,7 @@ pub fn recover(allocator: std.mem.Allocator, path: []const u8, mod: u64) !Recove
                     .after_part = pi + 1,
                     .block_size = sz,
                     .glue_id = next_glue_id,
-                    .indexes = .{},
+                    .indexes = .empty,
                 });
                 next_glue_id += 1;
             }
@@ -347,7 +347,7 @@ pub fn recover(allocator: std.mem.Allocator, path: []const u8, mod: u64) !Recove
                         .after_part = qi,
                         .block_size = sz,
                         .glue_id = next_glue_id,
-                        .indexes = .{},
+                        .indexes = .empty,
                     });
                     next_glue_id += 1;
                 }
@@ -424,8 +424,8 @@ test "recover try glue" {
 test "recover result json" {
     const allocator = testing.allocator;
     var result = RecoverResult{
-        .parts = .{},
-        .glue_entries = .{},
+        .parts = .empty,
+        .glue_entries = .empty,
     };
     defer result.deinit(allocator);
 
@@ -434,9 +434,9 @@ test "recover result json" {
         .size = 100,
         .before_size = 4,
         .after_size = 8,
-        .before_glue_ids = .{},
-        .after_glue_ids = .{},
-        .indexes = .{},
+        .before_glue_ids = .empty,
+        .after_glue_ids = .empty,
+        .indexes = .empty,
     };
     try result.parts.append(allocator, part);
     _ = &part;

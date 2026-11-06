@@ -1,4 +1,4 @@
-// Metadata key-value pair
+﻿// Metadata key-value pair
 // Replaces sie_tag.h
 //
 // A Tag represents a metadata key-value pair in an SIE file.
@@ -110,7 +110,7 @@ pub const Tag = struct {
 };
 
 test "string tag" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -126,7 +126,7 @@ test "string tag" {
 }
 
 test "binary tag" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -140,7 +140,7 @@ test "binary tag" {
 }
 
 test "tag with group" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 

@@ -1,4 +1,4 @@
-// Stream-based data intake
+﻿// Stream-based data intake
 // Replaces sie_stream.h
 //
 // Stream implements the Intake interface for consuming SIE data from
@@ -27,7 +27,7 @@ pub const StreamGroupIndex = struct {
     pub fn init(group_id: u32) StreamGroupIndex {
         return StreamGroupIndex{
             .group_id = group_id,
-            .entries = .{},
+            .entries = .empty,
         };
     }
 
@@ -71,7 +71,7 @@ pub const Stream = struct {
         return Stream{
             .allocator = allocator,
             .ref = ref_mod.Ref.init(.Other),
-            .data = .{},
+            .data = .empty,
             .group_indexes = std.AutoHashMap(u32, StreamGroupIndex).init(allocator),
             .current_block = block_mod.Block.init(allocator),
         };
@@ -311,7 +311,7 @@ pub const Stream = struct {
 };
 
 test "stream initialization" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -323,7 +323,7 @@ test "stream initialization" {
 }
 
 test "stream add data with valid block" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -332,12 +332,11 @@ test "stream add data with valid block" {
 
     // Build a valid SIE block: header(12) + payload(5) + trailer(8)
     var buf: [25]u8 = undefined;
-    var fbs = std.io.fixedBufferStream(&buf);
-    const writer = fbs.writer();
+    var writer: std.Io.Writer = .fixed(&buf);
     writer.writeInt(u32, 5, .big) catch unreachable; // payload size
     writer.writeInt(u32, 2, .big) catch unreachable; // group
     writer.writeInt(u32, block_mod.SIE_MAGIC, .big) catch unreachable; // magic
-    _ = writer.write("hello") catch unreachable; // payload
+    writer.writeAll("hello") catch unreachable; // payload
     const checksum = block_mod.crc32("hello");
     writer.writeInt(u32, checksum, .big) catch unreachable; // checksum
     writer.writeInt(u32, block_mod.SIE_MAGIC, .big) catch unreachable; // trailer magic
@@ -350,7 +349,7 @@ test "stream add data with valid block" {
 }
 
 test "stream groupForEach" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -363,12 +362,11 @@ test "stream groupForEach" {
         .{ .group = 7, .payload = "world" },
     }) |item| {
         var buf: [25]u8 = undefined;
-        var fbs = std.io.fixedBufferStream(&buf);
-        const writer = fbs.writer();
+        var writer: std.Io.Writer = .fixed(&buf);
         writer.writeInt(u32, @intCast(item.payload.len), .big) catch unreachable;
         writer.writeInt(u32, item.group, .big) catch unreachable;
         writer.writeInt(u32, block_mod.SIE_MAGIC, .big) catch unreachable;
-        _ = writer.write(item.payload) catch unreachable;
+        writer.writeAll(item.payload) catch unreachable;
         writer.writeInt(u32, block_mod.crc32(item.payload), .big) catch unreachable;
         writer.writeInt(u32, block_mod.SIE_MAGIC, .big) catch unreachable;
         _ = try stream.addStreamData(&buf);

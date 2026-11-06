@@ -1,4 +1,4 @@
-// Library context - central hub for memory, error handling, and state
+﻿// Library context - central hub for memory, error handling, and state
 // Replaces sie_context.h
 //
 // The Context is the root object for all libsie operations. It owns:
@@ -91,8 +91,8 @@ pub const Context = struct {
             .string_table = stringtable_mod.StringTable.init(config.allocator),
             .track_references = config.track_references,
             .tracked_refs = std.AutoHashMap(usize, u32).init(config.allocator),
-            .cleanup_stack = .{},
-            .error_contexts = .{},
+            .cleanup_stack = .empty,
+            .error_contexts = .empty,
             .debug_level = config.debug_level,
         };
         return context;
@@ -309,7 +309,7 @@ pub const Context = struct {
 };
 
 test "context initialization" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -323,7 +323,7 @@ test "context initialization" {
 }
 
 test "context exception handling" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -338,7 +338,7 @@ test "context exception handling" {
 }
 
 test "context string interning" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -352,7 +352,7 @@ test "context string interning" {
 }
 
 test "context cleanup stack" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -380,7 +380,7 @@ test "context cleanup stack" {
 }
 
 test "context error context stack" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 

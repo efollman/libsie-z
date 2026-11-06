@@ -1,4 +1,4 @@
-// String table / string interning
+﻿// String table / string interning
 // Replaces sie_stringtable.h
 
 const std = @import("std");
@@ -50,7 +50,7 @@ pub const StringTable = struct {
 };
 
 test "string interning" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 

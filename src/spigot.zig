@@ -1,4 +1,4 @@
-// Data stream interface - provides sequential access to SIE data
+﻿// Data stream interface - provides sequential access to SIE data
 // Replaces sie_spigot.h / spigot.c
 //
 // Spigot is a base class with virtual method dispatch for streaming
@@ -296,7 +296,7 @@ fn findValueUpper(data: []const f64, value: f64) FindResult {
 }
 
 test "spigot initialization" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -310,7 +310,7 @@ test "spigot initialization" {
 }
 
 test "spigot seeking" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -327,7 +327,7 @@ test "spigot seeking" {
 }
 
 test "spigot vtable dispatch" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -366,7 +366,7 @@ test "spigot vtable dispatch" {
 }
 
 test "spigot scan limit" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 

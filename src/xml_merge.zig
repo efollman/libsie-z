@@ -1,4 +1,4 @@
-// XML Definition & Merge Engine
+﻿// XML Definition & Merge Engine
 // Replaces sie_xml_merge.h / xml_merge.c
 //
 // Provides an XML definition store that accumulates XML definition
@@ -536,7 +536,7 @@ fn copyTree(allocator: std.mem.Allocator, src: *Node) !*Node {
 // ─── Tests ──────────────────────────────────────────────────────
 
 test "xml definition basic" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -556,7 +556,7 @@ test "xml definition basic" {
 }
 
 test "xml definition merge" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -583,7 +583,7 @@ test "xml definition merge" {
 }
 
 test "xml definition multiple channels" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -604,7 +604,7 @@ test "xml definition multiple channels" {
 }
 
 test "xml definition base expansion" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -633,7 +633,7 @@ test "xml definition base expansion" {
 }
 
 test "xml copyTree" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -659,7 +659,7 @@ test "xml copyTree" {
 }
 
 test "xml definition shorthand path expansion" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -694,7 +694,7 @@ test "xml definition shorthand path expansion" {
 }
 
 test "xml definition multiple shorthand channels same test" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 

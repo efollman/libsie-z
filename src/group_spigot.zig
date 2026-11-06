@@ -1,4 +1,4 @@
-// GroupSpigot - reads raw block data from a file group
+﻿// GroupSpigot - reads raw block data from a file group
 //
 // Provides sequential access to raw block payloads for a specific
 // group in an SIE file. Each get() call returns one block's raw payload.
@@ -109,7 +109,7 @@ pub const GroupSpigot = struct {
 
 test "GroupSpigot: reads blocks from group" {
     const testing = std.testing;
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 

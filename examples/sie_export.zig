@@ -1,4 +1,4 @@
-// LibSIE SIE-to-ASCII Exporter — Zig Port
+﻿// LibSIE SIE-to-ASCII Exporter — Zig Port
 //
 // This example reads an SIE file and exports all metadata and
 // channel data to a plain ASCII text file.  It mirrors the
@@ -42,8 +42,10 @@ fn writeTag(writer: anytype, tag: *const Tag, prefix: []const u8) !void {
 // ---------------------------------------------------------------
 // Main entry point
 // ---------------------------------------------------------------
-pub fn main() !void {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+pub fn main(init: std.process.Init) !void {
+    const io = init.io;
+    const arena = init.arena.allocator();
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer {
         const check = gpa.deinit();
         if (check == .leak) {
@@ -52,13 +54,14 @@ pub fn main() !void {
     }
     const allocator = gpa.allocator();
 
-    const stderr = std.fs.File.stderr().deprecatedWriter();
+    var stderr_buffer: [1024]u8 = undefined;
+    var stderr_writer = std.Io.File.stderr().writer(io, &stderr_buffer);
+    const stderr = &stderr_writer.interface;
 
     // ---------------------------------------------------------------
     // Parse command line arguments
     // ---------------------------------------------------------------
-    const args = try std.process.argsAlloc(allocator);
-    defer std.process.argsFree(allocator, args);
+    const args = try init.minimal.args.toSlice(arena);
 
     if (args.len < 3) {
         try stderr.print("Usage: sie_export <input.sie> <output.txt>\n", .{});
@@ -80,12 +83,14 @@ pub fn main() !void {
     // ---------------------------------------------------------------
     // Open the output file for writing
     // ---------------------------------------------------------------
-    const out_file = std.fs.cwd().createFile(output_path, .{}) catch |err| {
+    const out_file = std.Io.Dir.cwd().createFile(io, output_path, .{}) catch |err| {
         try stderr.print("Error: Could not create '{s}': {}\n", .{ output_path, err });
         std.process.exit(1);
     };
-    defer out_file.close();
-    const writer = out_file.deprecatedWriter();
+    defer out_file.close(io);
+    var file_buffer: [4096]u8 = undefined;
+    var file_writer = out_file.writer(io, &file_buffer);
+    const writer = &file_writer.interface;
 
     // ---------------------------------------------------------------
     // Print file summary
@@ -187,5 +192,7 @@ pub fn main() !void {
     }
 
     // Report success to stderr so the user sees feedback on the terminal.
+    try file_writer.flush();
     try stderr.print("Exported '{s}' to '{s}'\n", .{ filename, output_path });
+    try stderr.flush();
 }

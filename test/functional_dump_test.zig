@@ -1,4 +1,4 @@
-// Functional dump comparison tests — port of t_functional.c
+﻿// Functional dump comparison tests — port of t_functional.c
 // test_spigot_xml: reads all XML blocks, compares against .xml reference
 // test_dump_file: dumps channel data, compares against per-channel reference files
 //
@@ -60,7 +60,7 @@ fn testSpigotXml(comptime file_base: []const u8) !void {
     var xml_spigot = GroupSpigot.init(testing.allocator, &file, Block.SIE_XML_GROUP);
     defer xml_spigot.deinit();
 
-    var xml_buf: std.ArrayList(u8) = .{};
+    var xml_buf: std.ArrayList(u8) = .empty;
     defer xml_buf.deinit(testing.allocator);
 
     while (try xml_spigot.get()) |payload| {
@@ -71,7 +71,7 @@ fn testSpigotXml(comptime file_base: []const u8) !void {
     try xml_buf.appendSlice(testing.allocator, "</sie>\n");
 
     // Read reference file
-    const reference = try std.fs.cwd().readFileAlloc(testing.allocator, ref_path, 10 * 1024 * 1024);
+    const reference = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, ref_path, testing.allocator, .limited(10 * 1024 * 1024));
     defer testing.allocator.free(reference);
 
     // Compare
@@ -103,7 +103,7 @@ fn dumpChannel(
     ch: *const libsie.Channel,
     full_name: []const u8,
 ) ![]u8 {
-    var buf: std.ArrayList(u8) = .{};
+    var buf: std.ArrayList(u8) = .empty;
     errdefer buf.deinit(allocator);
 
     // Channel header: Channel id N, "name":
@@ -213,7 +213,7 @@ fn testDumpFile(comptime file_base: []const u8) !void {
         }) catch return error.TestUnexpectedResult;
 
         // Read reference
-        const reference = std.fs.cwd().readFileAlloc(testing.allocator, ref_path, 10 * 1024 * 1024) catch |err| {
+        const reference = std.Io.Dir.cwd().readFileAlloc(std.testing.io, ref_path, testing.allocator, .limited(10 * 1024 * 1024)) catch |err| {
             std.debug.print("Could not read reference file '{s}': {}\n", .{ ref_path, err });
             return err;
         };

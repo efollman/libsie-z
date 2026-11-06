@@ -86,7 +86,3 @@ pub const advanced = struct {
     pub const group_spigot = @import("group_spigot.zig");
     pub const sie_file = @import("sie_file.zig");
 };
-
-test {
-    @import("std").testing.refAllDeclsRecursive(@This());
-}

@@ -1,4 +1,4 @@
-// Data-driven decoder tests
+﻿// Data-driven decoder tests
 // Based on t_decoder.c
 //
 // Reads decoder test files from test/data/decoders/, compiles XML definitions
@@ -26,7 +26,7 @@ const ExpectedOutput = struct {
 
 /// Parse a hex data section from the test file
 fn parseHexData(allocator: std.mem.Allocator, lines: []const []const u8) ![]u8 {
-    var data = std.ArrayList(u8){};
+    var data = std.ArrayList(u8).empty;
     for (lines) |line| {
         var it = std.mem.tokenizeAny(u8, line, " \t\r\n");
         while (it.next()) |token| {
@@ -49,7 +49,7 @@ fn parseNumber(allocator: std.mem.Allocator, num: []const u8) !ParsedNumber {
 
     // Raw data: xDEADBEEF
     if (num[0] == 'x') {
-        var raw_data = std.ArrayList(u8){};
+        var raw_data = std.ArrayList(u8).empty;
         var i: usize = 1;
         while (i + 1 < num.len) : (i += 2) {
             const byte = std.fmt.parseInt(u8, num[i..][0..2], 16) catch break;
@@ -156,21 +156,21 @@ const TestFile = struct {
 };
 
 fn readTestFile(allocator: std.mem.Allocator, path: []const u8) !TestFile {
-    const data = try std.fs.cwd().readFileAlloc(allocator, path, 1024 * 1024);
+    const data = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, allocator, .limited(1024 * 1024));
     defer allocator.free(data);
 
     // Split into lines, skip comments
-    var all_lines = std.ArrayList([]u8){};
+    var all_lines = std.ArrayList([]u8).empty;
     var it = std.mem.splitScalar(u8, data, '\n');
     while (it.next()) |line_raw| {
-        const line = std.mem.trimRight(u8, line_raw, "\r");
+        const line = std.mem.trimEnd(u8, line_raw, "\r");
         // Skip comment lines
         if (line.len > 0 and line[0] == '#') continue;
         try all_lines.append(allocator, try allocator.dupe(u8, line));
     }
 
     // First section (up to first blank line) is XML
-    var xml_buf = std.ArrayList(u8){};
+    var xml_buf = std.ArrayList(u8).empty;
     var line_idx: usize = 0;
     while (line_idx < all_lines.items.len) : (line_idx += 1) {
         if (all_lines.items[line_idx].len == 0) {
@@ -182,7 +182,7 @@ fn readTestFile(allocator: std.mem.Allocator, path: []const u8) !TestFile {
     }
 
     // Remaining sections: alternate data / expected, separated by blank lines
-    var cases = std.ArrayList(TestCase){};
+    var cases = std.ArrayList(TestCase).empty;
     while (line_idx < all_lines.items.len) {
         // Data section
         const data_start = line_idx;

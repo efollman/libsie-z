@@ -1,4 +1,4 @@
-// Channel - data series within a test
+﻿// Channel - data series within a test
 // Replaces sie_channel.h
 //
 // A Channel represents a data series (e.g. a sensor measurement) within a Test.
@@ -45,8 +45,8 @@ pub const Channel = struct {
             .ref = ref_mod.Ref.init(.Channel),
             .id = id,
             .name = name,
-            .dim_list = .{},
-            .tag_list = .{},
+            .dim_list = .empty,
+            .tag_list = .empty,
         };
     }
 
@@ -145,7 +145,7 @@ pub const Channel = struct {
 };
 
 test "channel creation" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -158,7 +158,7 @@ test "channel creation" {
 }
 
 test "channel with dimensions" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -183,7 +183,7 @@ test "channel with dimensions" {
 }
 
 test "channel with tags" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 

@@ -4,7 +4,7 @@
 
 A complete rewrite of [libsie](https://github.com/efollman/libsie-reference) (SIE file reader library) in pure Zig, with zero external dependencies. The original C library is also available from the [HBM/SoMat download archive](https://www.hbm.com/tw/2082/somat-download-archive/).
 
-**Author:** Evan Follman | Zig 0.15.x | Zero dependencies
+**Author:** Evan Follman | Zig 0.17.x | Zero dependencies
 
 ## Building
 
@@ -133,7 +133,7 @@ See [apilist.md](docs/apilist.md) for the complete public API reference.
 
 ## Requirements
 
-- Zig 0.15.x (tested on 0.15.2)
+- Zig 0.17.x
 
 ## License
 

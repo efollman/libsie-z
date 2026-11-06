@@ -128,13 +128,13 @@ pub fn build(b: *std.Build) void {
 
     // Integration tests from test/ — discovered automatically so adding a
     // new test_*.zig file under test/ does not require touching build.zig.
-    var test_dir = std.fs.cwd().openDir("test", .{ .iterate = true }) catch |err| {
+    var test_dir = std.Io.Dir.cwd().openDir(b.graph.io, "test", .{ .iterate = true }) catch |err| {
         std.debug.panic("failed to open test/ directory: {s}", .{@errorName(err)});
     };
-    defer test_dir.close();
+    defer test_dir.close(b.graph.io);
 
     var it = test_dir.iterate();
-    while (it.next() catch |err| std.debug.panic(
+    while (it.next(b.graph.io) catch |err| std.debug.panic(
         "failed to iterate test/: {s}",
         .{@errorName(err)},
     )) |entry| {

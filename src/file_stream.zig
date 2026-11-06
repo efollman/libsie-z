@@ -14,7 +14,7 @@ const xml_merge_mod = @import("xml_merge.zig");
 
 pub const FileStream = struct {
     allocator: std.mem.Allocator,
-    handle: ?std.fs.File = null,
+    handle: ?std.Io.File = null,
     path: []const u8,
     group_indexes: std.AutoHashMap(u32, file_mod.FileGroupIndex),
     highest_group: u32 = 0,
@@ -32,20 +32,21 @@ pub const FileStream = struct {
             .handle = null,
             .path = path,
             .group_indexes = std.AutoHashMap(u32, file_mod.FileGroupIndex).init(allocator),
-            .recv_buf = .{},
+            .recv_buf = .empty,
         };
     }
 
     /// Open the file for writing (create + truncate). Also opens for reading
     /// so blocks can be read back through the Intake interface.
     pub fn open(self: *FileStream) !void {
-        self.handle = try std.fs.cwd().createFile(self.path, .{ .truncate = true, .read = true });
+        const io = std.Io.Threaded.global_single_threaded.io();
+        self.handle = try std.Io.Dir.cwd().createFile(io, self.path, .{ .truncate = true, .read = true });
     }
 
     /// Close the file handle
     pub fn close(self: *FileStream) void {
         if (self.handle) |h| {
-            h.close();
+            h.close(std.Io.Threaded.global_single_threaded.io());
             self.handle = null;
         }
     }
@@ -123,9 +124,9 @@ pub const FileStream = struct {
         const handle = self.handle orelse return error_mod.Error.FileWriteError;
 
         // Seek to end of file and write
-        const offset = try handle.getEndPos();
-        try handle.seekTo(offset);
-        try handle.writeAll(raw_data);
+        const io = std.Io.Threaded.global_single_threaded.io();
+        const offset = try handle.length(io);
+        try handle.writePositionalAll(io, raw_data, offset);
 
         // Add to group index
         const payload_size = block_size - @as(u32, block_mod.SIE_OVERHEAD_SIZE);
@@ -182,11 +183,10 @@ pub const FileStream = struct {
     /// Read a block at the given file offset (for reading back written data)
     pub fn readBlockAt(self: *FileStream, offset: u64) !block_mod.Block {
         const handle = self.handle orelse return error_mod.Error.FileReadError;
-
-        try handle.seekTo(offset);
+        const io = std.Io.Threaded.global_single_threaded.io();
 
         var header_buf: [block_mod.SIE_HEADER_SIZE]u8 = undefined;
-        const header_read = try handle.readAll(&header_buf);
+        const header_read = try handle.readPositionalAll(io, &header_buf, offset);
         if (header_read != block_mod.SIE_HEADER_SIZE) {
             return error_mod.Error.UnexpectedEof;
         }
@@ -202,11 +202,11 @@ pub const FileStream = struct {
 
         const payload = try self.allocator.alloc(u8, payload_size);
         errdefer self.allocator.free(payload);
-        const payload_read = try handle.readAll(payload);
+        const payload_read = try handle.readPositionalAll(io, payload, offset + block_mod.SIE_HEADER_SIZE);
         if (payload_read != payload_size) return error_mod.Error.UnexpectedEof;
 
         var trailer_buf: [block_mod.SIE_TRAILER_SIZE]u8 = undefined;
-        const trailer_read = try handle.readAll(&trailer_buf);
+        const trailer_read = try handle.readPositionalAll(io, &trailer_buf, offset + block_mod.SIE_HEADER_SIZE + payload_size);
         if (trailer_read != block_mod.SIE_TRAILER_SIZE) return error_mod.Error.UnexpectedEof;
 
         const checksum = std.mem.readInt(u32, trailer_buf[0..4], .big);

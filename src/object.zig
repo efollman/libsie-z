@@ -1,4 +1,4 @@
-// Base object implementation
+﻿// Base object implementation
 // Replaces sie_object.h
 //
 // The C version uses a complex vtable/class system with runtime type checking.
@@ -131,7 +131,7 @@ test "object creation and ref counting" {
 }
 
 test "typed object dispatch" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -145,7 +145,7 @@ test "typed object dispatch" {
 }
 
 test "typed object tags" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 

@@ -1,4 +1,4 @@
-// Abstract interface for data intake (File or Stream)
+﻿// Abstract interface for data intake (File or Stream)
 // Replaces sie_intake.h
 //
 // In C, Intake uses virtual dispatch via the class system.
@@ -82,9 +82,9 @@ pub const Intake = struct {
             .vtable = vtable,
             .impl = impl,
             .allocator = allocator,
-            .tests = .{},
-            .channels = .{},
-            .tags = .{},
+            .tests = .empty,
+            .channels = .empty,
+            .tags = .empty,
         };
     }
 
@@ -228,7 +228,7 @@ pub fn nullIntake(allocator: std.mem.Allocator) Intake {
 }
 
 test "intake interface basics" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -260,7 +260,7 @@ test "intake interface basics" {
 }
 
 test "intake tag management" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 

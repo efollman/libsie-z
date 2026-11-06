@@ -1,4 +1,4 @@
-// LibSIE SIE File Dumper — Zig Port
+﻿// LibSIE SIE File Dumper — Zig Port
 // Zig port of libsie-demo.c from the original C library
 //
 // Welcome.  This extremely verbose tutorial code reads all data and
@@ -69,15 +69,17 @@ fn printTag(writer: anytype, tag: *const Tag, prefix: []const u8) !void {
 // ---------------------------------------------------------------
 // Main entry point
 // ---------------------------------------------------------------
-pub fn main() !void {
+pub fn main(init: std.process.Init) !void {
+    const io = init.io;
+    const arena = init.arena.allocator();
     // The first step in using libsie is to get an allocator.
     //
     // In C libsie, you create a "context" object that holds
     // internal library state, buffers, and error handling.  In the
     // Zig port, the standard library allocator takes this role.
-    // We use a GeneralPurposeAllocator in debug mode because it
+    // We use a DebugAllocator in debug mode because it
     // catches leaks and double-frees during development.
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer {
         // Unlike the C API's sie_context_done() which returns a
         // leaked-object count, the Zig GPA reports leaks via its
@@ -91,16 +93,19 @@ pub fn main() !void {
     const allocator = gpa.allocator();
 
     // Get handles to stdout and stderr for output.
-    const stdout = std.fs.File.stdout().deprecatedWriter();
-    const stderr = std.fs.File.stderr().deprecatedWriter();
+    var stdout_buffer: [4096]u8 = undefined;
+    var stdout_writer = std.Io.File.stdout().writer(io, &stdout_buffer);
+    const stdout = &stdout_writer.interface;
+    var stderr_buffer: [1024]u8 = undefined;
+    var stderr_writer = std.Io.File.stderr().writer(io, &stderr_buffer);
+    const stderr = &stderr_writer.interface;
 
     try stdout.print("LibSIE {s} - SIE file dumper (Zig port)\n\n", .{libsie.version});
 
     // ---------------------------------------------------------------
     // Parse command line arguments
     // ---------------------------------------------------------------
-    const args = try std.process.argsAlloc(allocator);
-    defer std.process.argsFree(allocator, args);
+    const args = try init.minimal.args.toSlice(arena);
 
     if (args.len < 2) {
         try stderr.print("Please enter an SIE file name on the command line.\n", .{});
@@ -342,6 +347,8 @@ pub fn main() !void {
             });
         }
     }
+    try stdout.flush();
+    try stderr.flush();
 
     // ---------------------------------------------------------------
     // Flat channel listing

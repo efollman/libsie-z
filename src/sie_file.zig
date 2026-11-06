@@ -1,4 +1,4 @@
-// SieFile - high-level SIE file reader
+﻿// SieFile - high-level SIE file reader
 //
 // Orchestrates the full pipeline: opens a file, reads XML metadata,
 // builds the Test → Channel → Dimension hierarchy, compiles decoders,
@@ -48,11 +48,11 @@ pub const SieFile = struct {
             .allocator = allocator,
             .file = file_mod.File.init(allocator, path),
             .xml_def = xml_merge_mod.XmlDefinition.init(allocator),
-            .test_list = .{},
-            .all_channels = .{},
-            .file_tags = .{},
+            .test_list = .empty,
+            .all_channels = .empty,
+            .file_tags = .empty,
             .compiled_decoders = std.AutoHashMap(i32, decoder_mod.Decoder).init(allocator),
-            .owned_strings = .{},
+            .owned_strings = .empty,
         };
         errdefer self.deinit();
 
@@ -467,7 +467,7 @@ pub const SieFile = struct {
 
 test "SieFile: open and read hierarchy" {
     const testing = std.testing;
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -495,7 +495,7 @@ test "SieFile: open and read hierarchy" {
 
 test "SieFile: compiled decoders exist" {
     const testing = std.testing;
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -511,7 +511,7 @@ test "SieFile: compiled decoders exist" {
 
 test "SieFile: channel has decoder info" {
     const testing = std.testing;
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 

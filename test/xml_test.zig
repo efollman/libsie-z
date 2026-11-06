@@ -1,4 +1,4 @@
-// XML DOM and parser tests — ports of t_xml.c
+﻿// XML DOM and parser tests — ports of t_xml.c
 // Tests: node attrs, node linking, parsing, cleanup, serialization output
 
 const std = @import("std");
@@ -318,7 +318,7 @@ test "xml: output serialization no indent" {
     const doc = parser.getDocument() orelse return error.TestUnexpectedResult;
 
     // Serialize without indentation (indent = -1 means no newlines)
-    var buf: std.ArrayList(u8) = .{};
+    var buf: std.ArrayList(u8) = .empty;
     defer buf.deinit(testing.allocator);
     try doc.outputXml(testing.allocator, &buf, -1);
     const output = try buf.toOwnedSlice(testing.allocator);
@@ -343,7 +343,7 @@ test "xml: output serialization with indent" {
 
     const doc = parser.getDocument() orelse return error.TestUnexpectedResult;
 
-    var buf: std.ArrayList(u8) = .{};
+    var buf: std.ArrayList(u8) = .empty;
     defer buf.deinit(testing.allocator);
     try doc.outputXml(testing.allocator, &buf, 0);
     const output = buf.items;

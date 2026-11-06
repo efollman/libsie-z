@@ -67,8 +67,8 @@ pub const Writer = struct {
             .allocator = allocator,
             .writer_fn = writer_fn,
             .user = user,
-            .xml_buf = .{},
-            .index_buf = .{},
+            .xml_buf = .empty,
+            .index_buf = .empty,
             .offset = 0,
             .do_index = true,
             .next_ids = .{ 2, 0, 0, 2 }, // groups=2, tests=0, channels=0, decoders=2
@@ -214,7 +214,7 @@ const TestContext = struct {
     data: std.ArrayList(u8),
 
     fn init(_: std.mem.Allocator) TestContext {
-        return .{ .data = .{} };
+        return .{ .data = .empty };
     }
 
     fn deinit(self: *TestContext, allocator: std.mem.Allocator) void {

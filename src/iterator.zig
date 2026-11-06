@@ -1,4 +1,4 @@
-// Iterator types for collections
+﻿// Iterator types for collections
 // Replaces sie_iterator.h
 //
 // Zig has idiomatic iterator patterns (struct with next() -> ?T).
@@ -128,7 +128,7 @@ test "slice iterator" {
 }
 
 test "hash map iterator" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -144,7 +144,7 @@ test "hash map iterator" {
 }
 
 test "xml iterator" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -181,7 +181,7 @@ test "xml iterator" {
 }
 
 test "xml iterator empty" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 

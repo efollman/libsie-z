@@ -1,4 +1,4 @@
-// Data transformations - applies per-dimension transforms to output data
+﻿// Data transformations - applies per-dimension transforms to output data
 // Replaces sie_transform.h / transform.c
 //
 // Three transform types:
@@ -88,7 +88,7 @@ pub const Transform = struct {
             .Map => |*m| m.values.deinit(self.allocator),
             else => {},
         }
-        var list: std.ArrayList(f64) = .{};
+        var list: std.ArrayList(f64) = .empty;
         try list.appendSlice(self.allocator, values);
         self.xforms[dim] = .{ .Map = .{ .values = list } };
     }
@@ -120,7 +120,7 @@ pub const Transform = struct {
                 return error.InvalidTransform;
             }
             // Parse space-separated values
-            var values = std.ArrayList(f64){};
+            var values = std.ArrayList(f64).empty;
             defer values.deinit(self.allocator);
             var it = std.mem.splitScalar(u8, map_str, ' ');
             while (it.next()) |token| {
@@ -172,7 +172,7 @@ pub const Transform = struct {
 // ─── Tests ──────────────────────────────────────────────────────
 
 test "transform linear" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -197,7 +197,7 @@ test "transform linear" {
 }
 
 test "transform map lookup" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -223,7 +223,7 @@ test "transform map lookup" {
 }
 
 test "transform mixed types" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -260,7 +260,7 @@ test "transform mixed types" {
 }
 
 test "transform set none resets" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 

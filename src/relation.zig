@@ -1,4 +1,4 @@
-// Relation - key/value string store
+﻿// Relation - key/value string store
 // Replaces sie_relation.h / sie_relation.c
 //
 // The C implementation is a flat packed buffer with offset-based pointers.
@@ -15,7 +15,7 @@ pub const Parameter = struct {
 /// Ordered key-value string store
 pub const Relation = struct {
     allocator: std.mem.Allocator,
-    params: std.ArrayList(OwnedParam) = .{},
+    params: std.ArrayList(OwnedParam) = .empty,
 
     const OwnedParam = struct {
         name: []u8,
@@ -199,7 +199,7 @@ pub const Relation = struct {
 // ─── Tests ──────────────────────────────────────────────────────
 
 test "relation basic operations" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -223,7 +223,7 @@ test "relation basic operations" {
 }
 
 test "relation index access" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -244,7 +244,7 @@ test "relation index access" {
 }
 
 test "relation clone and merge" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -272,7 +272,7 @@ test "relation clone and merge" {
 }
 
 test "relation split string" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -286,7 +286,7 @@ test "relation split string" {
 }
 
 test "relation typed value access" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -304,7 +304,7 @@ test "relation typed value access" {
 }
 
 test "relation query string decode" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 

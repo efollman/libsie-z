@@ -61,12 +61,12 @@ pub const Compiler = struct {
     pub fn init(allocator: std.mem.Allocator) Compiler {
         return Compiler{
             .allocator = allocator,
-            .bytecode = .{},
-            .label_locations = .{},
-            .label_fixups = .{},
-            .initial_registers = .{},
+            .bytecode = .empty,
+            .label_locations = .empty,
+            .label_fixups = .empty,
+            .initial_registers = .empty,
             .register_names = relation_mod.Relation.init(allocator),
-            .temp_register_names = .{},
+            .temp_register_names = .empty,
             .next_temp_register = 0,
         };
     }
@@ -892,7 +892,7 @@ pub const Compiler = struct {
         self.fixupLabels();
 
         // Collect v-register mappings (v0, v1, v2, ...)
-        var vs = std.ArrayList(i32){};
+        var vs = std.ArrayList(i32).empty;
         defer vs.deinit(self.allocator);
 
         var v: usize = 0;

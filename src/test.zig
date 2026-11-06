@@ -1,4 +1,4 @@
-// Test container - represents a test run containing channels
+﻿// Test container - represents a test run containing channels
 // Replaces sie_test.h
 //
 // A Test represents a single test run or acquisition within an SIE file.
@@ -36,8 +36,8 @@ pub const Test = struct {
             .ref = ref_mod.Ref.init(.Test),
             .id = id,
             .name = name,
-            .channel_list = .{},
-            .tag_list = .{},
+            .channel_list = .empty,
+            .tag_list = .empty,
         };
     }
 
@@ -120,7 +120,7 @@ pub const Test = struct {
 };
 
 test "test creation" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -133,7 +133,7 @@ test "test creation" {
 }
 
 test "test with channels" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -154,7 +154,7 @@ test "test with channels" {
 }
 
 test "test with tags" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 

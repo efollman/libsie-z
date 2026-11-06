@@ -1,4 +1,4 @@
-// ChannelSpigot - full decode pipeline for channel data
+﻿// ChannelSpigot - full decode pipeline for channel data
 //
 // Pipeline per block:
 //   GroupSpigot.get() → raw bytes
@@ -291,7 +291,7 @@ pub const ChannelSpigot = struct {
 test "ChannelSpigot: decode channel data" {
     const testing = std.testing;
     const sie_file_mod = @import("sie_file.zig");
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 

@@ -1,4 +1,4 @@
-// Hash table utilities
+﻿// Hash table utilities
 // Replaces sie_uthash.h (Troy Hanson's uthash library)
 
 const std = @import("std");
@@ -60,7 +60,7 @@ pub fn HashMap(comptime K: type, comptime V: type) type {
 }
 
 test "hash map operations" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 

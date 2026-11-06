@@ -1,4 +1,4 @@
-// Decoder - register-based bytecode virtual machine for binary data decoding
+﻿// Decoder - register-based bytecode virtual machine for binary data decoding
 // Replaces sie_decoder.h / decoder.c
 //
 // Compiled bytecode programs read typed values from binary data,
@@ -119,7 +119,7 @@ fn opcodeArgs(op: Opcode) usize {
 
 /// Raw data register (for ReadRaw opcode)
 pub const RawRegister = struct {
-    data: std.ArrayList(u8) = .{},
+    data: std.ArrayList(u8) = .empty,
 
     pub fn deinit(self: *RawRegister, allocator: std.mem.Allocator) void {
         self.data.deinit(allocator);
@@ -194,14 +194,14 @@ pub const Decoder = struct {
 
     /// Disassemble bytecode to human-readable text
     pub fn disassemble(self: *const Decoder, allocator: std.mem.Allocator) ![]u8 {
-        var buf: std.ArrayList(u8) = .{};
+        var buf: std.ArrayList(u8) = .empty;
         errdefer buf.deinit(allocator);
 
         var pc: usize = 0;
         while (pc < self.bytecode.len) {
             const op_val = self.bytecode[pc];
             const op: Opcode = if (op_val >= 0 and op_val <= 50)
-                @enumFromInt(@as(u8, @intCast(op_val)))
+                @fromBackingInt(@intCast(@as(u8, @intCast(op_val))))
             else
                 .Crash;
 
@@ -294,7 +294,7 @@ pub const DecoderMachine = struct {
         while (self.pc < bc.len) {
             const op_val = bc[self.pc];
             const op: Opcode = if (op_val >= 0 and op_val <= 50)
-                @enumFromInt(@as(u8, @intCast(op_val)))
+                @fromBackingInt(@intCast(@as(u8, @intCast(op_val))))
             else
                 return error.InvalidData;
 
@@ -773,15 +773,15 @@ inline fn toU64(v: f64) u64 {
 // ─── Tests ──────────────────────────────────────────────────────
 
 test "decoder simple read and sample" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
     // Program: read u16 LE into reg 0, read u16 LE into reg 1, sample, (loop)
     const bytecode = [_]i32{
-        @intFromEnum(Opcode.ReadU16LE), 0, // read u16 LE into R0
-        @intFromEnum(Opcode.ReadU16LE), 1, // read u16 LE into R1
-        @intFromEnum(Opcode.Sample), // emit row
+        @backingInt(Opcode.ReadU16LE), 0, // read u16 LE into R0
+        @backingInt(Opcode.ReadU16LE), 1, // read u16 LE into R1
+        @backingInt(Opcode.Sample), // emit row
     };
     const dim_regs = [_]usize{ 0, 1 };
 
@@ -804,16 +804,16 @@ test "decoder simple read and sample" {
 }
 
 test "decoder arithmetic ops" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
     // R0 = 10, R1 = 3 (initial), R2 = R0 + R1 = 13, R3 = R0 * R1 = 30
     const init_regs = [_]f64{ 10.0, 3.0, 0.0, 0.0 };
     const bytecode = [_]i32{
-        @intFromEnum(Opcode.Add), 2, 0, 1, // R2 = R0 + R1
-        @intFromEnum(Opcode.Mul),    3, 0, 1, // R3 = R0 * R1
-        @intFromEnum(Opcode.Sample),
+        @backingInt(Opcode.Add), 2, 0, 1, // R2 = R0 + R1
+        @backingInt(Opcode.Mul),    3, 0, 1, // R3 = R0 * R1
+        @backingInt(Opcode.Sample),
     };
     const dim_regs = [_]usize{ 2, 3 };
 
@@ -833,7 +833,7 @@ test "decoder arithmetic ops" {
 }
 
 test "decoder branch and loop" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -842,18 +842,18 @@ test "decoder branch and loop" {
     const init_regs = [_]f64{ 0.0, 3.0, 1.0 };
     const bytecode = [_]i32{
         // pc=0: sample
-        @intFromEnum(Opcode.Sample),
+        @backingInt(Opcode.Sample),
         // pc=1: R0 = R0 + R2
-        @intFromEnum(Opcode.Add),
+        @backingInt(Opcode.Add),
         0,
         0,
         2,
         // pc=5: cmp R0, R1
-        @intFromEnum(Opcode.Cmp),
+        @backingInt(Opcode.Cmp),
         0,
         1,
         // pc=8: branch lt to pc=0 (offset = -8)
-        @intFromEnum(Opcode.BranchLt),
+        @backingInt(Opcode.BranchLt),
         -8,
     };
     const dim_regs = [_]usize{0};
@@ -875,13 +875,13 @@ test "decoder branch and loop" {
 }
 
 test "decoder big endian reads" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
     const bytecode = [_]i32{
-        @intFromEnum(Opcode.ReadU32BE), 0,
-        @intFromEnum(Opcode.Sample),
+        @backingInt(Opcode.ReadU32BE), 0,
+        @backingInt(Opcode.Sample),
     };
     const dim_regs = [_]usize{0};
 
@@ -901,16 +901,16 @@ test "decoder big endian reads" {
 }
 
 test "decoder bitwise ops" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
     // R0 = 0xFF, R1 = 0x0F, R2 = R0 AND R1, R3 = 4 (shift amount)
     const init_regs = [_]f64{ 0xFF, 0x0F, 0, 4.0 };
     const bytecode = [_]i32{
-        @intFromEnum(Opcode.And), 2, 0, 1, // R2 = 0xFF & 0x0F = 0x0F
-        @intFromEnum(Opcode.Lsr),    0, 0, 3, // R0 = 0xFF >> 4 = 0x0F
-        @intFromEnum(Opcode.Sample),
+        @backingInt(Opcode.And), 2, 0, 1, // R2 = 0xFF & 0x0F = 0x0F
+        @backingInt(Opcode.Lsr),    0, 0, 3, // R0 = 0xFF >> 4 = 0x0F
+        @backingInt(Opcode.Sample),
     };
     const dim_regs = [_]usize{ 0, 2 };
 
@@ -929,13 +929,13 @@ test "decoder bitwise ops" {
 }
 
 test "decoder disassemble" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
     const bytecode = [_]i32{
-        @intFromEnum(Opcode.ReadU16LE), 0,
-        @intFromEnum(Opcode.Sample),
+        @backingInt(Opcode.ReadU16LE), 0,
+        @backingInt(Opcode.Sample),
     };
 
     var decoder = try Decoder.init(allocator, &bytecode, &[_]usize{0}, 1, null);
@@ -949,11 +949,11 @@ test "decoder disassemble" {
 }
 
 test "decoder signature and equality" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
-    const bytecode = [_]i32{@intFromEnum(Opcode.Sample)};
+    const bytecode = [_]i32{@backingInt(Opcode.Sample)};
     var d1 = try Decoder.init(allocator, &bytecode, &[_]usize{0}, 1, null);
     defer d1.deinit();
     var d2 = try Decoder.init(allocator, &bytecode, &[_]usize{0}, 1, null);
@@ -964,13 +964,13 @@ test "decoder signature and equality" {
 }
 
 test "decoder multiple data blocks" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
     const bytecode = [_]i32{
-        @intFromEnum(Opcode.ReadU8LE), 0,
-        @intFromEnum(Opcode.Sample),
+        @backingInt(Opcode.ReadU8LE), 0,
+        @backingInt(Opcode.Sample),
     };
     const dim_regs = [_]usize{0};
 

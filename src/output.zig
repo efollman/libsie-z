@@ -1,4 +1,4 @@
-// Output data structure - represents a block of data output
+﻿// Output data structure - represents a block of data output
 // Replaces sie_output.h / output.c
 //
 // A 2D table with typed columns (dimensions). Each column holds either
@@ -402,7 +402,7 @@ pub const Output = struct {
 // ─── Tests ──────────────────────────────────────────────────────
 
 test "output initialization" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -414,7 +414,7 @@ test "output initialization" {
 }
 
 test "output float64 data" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -436,7 +436,7 @@ test "output float64 data" {
 }
 
 test "output resize and grow" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -460,7 +460,7 @@ test "output resize and grow" {
 }
 
 test "output trim" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -484,7 +484,7 @@ test "output trim" {
 }
 
 test "output compare" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -512,7 +512,7 @@ test "output compare" {
 }
 
 test "output clear and shrink" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -535,7 +535,7 @@ test "output clear and shrink" {
 }
 
 test "output getFloat64Range bulk copy" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -572,7 +572,7 @@ test "output getFloat64Range bulk copy" {
 }
 
 test "output getRawRange bulk fetch" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 

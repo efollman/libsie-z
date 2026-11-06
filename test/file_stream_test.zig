@@ -45,7 +45,8 @@ test "file_stream: open creates file" {
     try fs.open();
 
     // File should exist
-    const stat = try std.fs.cwd().statFile(tmp_path);
+    const io = std.testing.io;
+    const stat = try std.Io.Dir.cwd().statFile(io, tmp_path, .{});
     try testing.expectEqual(@as(u64, 0), stat.size);
 }
 
@@ -306,7 +307,7 @@ test "file_stream: file persistence and correct offsets" {
 
     // Verify file size
     const handle = fs.handle.?;
-    const file_size = try handle.getEndPos();
+    const file_size = try handle.length(std.testing.io);
     try testing.expectEqual(@as(u64, raw1.len + raw2.len), file_size);
 }
 

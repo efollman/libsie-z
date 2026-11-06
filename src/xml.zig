@@ -1,4 +1,4 @@
-// XML DOM tree and incremental parser
+﻿// XML DOM tree and incremental parser
 // Replaces sie_xml.h / xml.c
 //
 // Provides a DOM tree (nodes with element/text types, attributes,
@@ -40,7 +40,7 @@ pub const Node = struct {
 
     // Element-specific
     name: ?[]const u8 = null,
-    attrs: std.ArrayList(Attr) = .{},
+    attrs: std.ArrayList(Attr) = .empty,
 
     // Text/Comment/PI content
     text: ?[]const u8 = null,
@@ -484,7 +484,7 @@ pub const Node = struct {
 
     /// Serialize this node (and children) to XML string
     pub fn toXml(self: *const Node, allocator: std.mem.Allocator) ![]u8 {
-        var buf: std.ArrayList(u8) = .{};
+        var buf: std.ArrayList(u8) = .empty;
         defer buf.deinit(allocator);
         try self.outputXml(allocator, &buf, 0);
         return try buf.toOwnedSlice(allocator);
@@ -655,11 +655,11 @@ pub const IncrementalParser = struct {
     allocator: std.mem.Allocator,
     state: ParserState = .GetText,
     return_state: ParserState = .GetText,
-    buf: std.ArrayList(u8) = .{},
-    entity_buf: std.ArrayList(u8) = .{},
+    buf: std.ArrayList(u8) = .empty,
+    entity_buf: std.ArrayList(u8) = .empty,
     attr_name: ?[]u8 = null,
     quote: u8 = 0,
-    node_stack: std.ArrayList(*Node) = .{},
+    node_stack: std.ArrayList(*Node) = .empty,
 
     // Callbacks
     element_started: ?ElementStartedFn = null,
@@ -1062,7 +1062,7 @@ pub fn parseString(allocator: std.mem.Allocator, input: []const u8) !*Node {
 // ─── Tests ──────────────────────────────────────────────────────
 
 test "xml node creation" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -1074,7 +1074,7 @@ test "xml node creation" {
 }
 
 test "xml attributes" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -1100,7 +1100,7 @@ test "xml attributes" {
 }
 
 test "xml tree structure" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -1133,7 +1133,7 @@ test "xml tree structure" {
 }
 
 test "xml tree walking" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -1166,7 +1166,7 @@ test "xml tree walking" {
 }
 
 test "xml findElement" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -1201,7 +1201,7 @@ test "xml findElement" {
 }
 
 test "xml parse simple" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -1217,7 +1217,7 @@ test "xml parse simple" {
 }
 
 test "xml parse with text" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -1231,7 +1231,7 @@ test "xml parse with text" {
 }
 
 test "xml parse nested" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -1256,7 +1256,7 @@ test "xml parse nested" {
 }
 
 test "xml output" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -1277,7 +1277,7 @@ test "xml output" {
 }
 
 test "xml entity references" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -1292,7 +1292,7 @@ test "xml entity references" {
 }
 
 test "xml pack" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 

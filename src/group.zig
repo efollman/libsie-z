@@ -1,4 +1,4 @@
-// Group - grouping structure for binary data blocks
+﻿// Group - grouping structure for binary data blocks
 // Replaces sie_group.h
 //
 // A Group represents a set of binary data blocks that share a group ID.
@@ -74,7 +74,7 @@ pub const Group = struct {
 };
 
 test "group creation" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -89,7 +89,7 @@ test "group creation" {
 }
 
 test "group block tracking" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
@@ -107,7 +107,7 @@ test "group block tracking" {
 }
 
 test "special group IDs" {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
 
