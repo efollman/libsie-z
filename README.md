@@ -1,5 +1,7 @@
 # LibSIE - Zig Port
 
+[![CI](https://github.com/efollman/libsie-zig/actions/workflows/ci.yml/badge.svg)](https://github.com/efollman/libsie-zig/actions/workflows/ci.yml)
+
 A complete rewrite of [libsie](https://github.com/efollman/libsie-reference) (SIE file reader library) in pure Zig, with zero external dependencies. The original C library is also available from the [HBM/SoMat download archive](https://www.hbm.com/tw/2082/somat-download-archive/).
 
 **Author:** Evan Follman | Zig 0.17.x | Zero dependencies
